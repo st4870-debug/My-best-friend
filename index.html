@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 My Best Friend - Elementary English Learning Platform</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts for Child-Friendly Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Export Libraries for PNG and PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'cursive', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        softBlue: '#E0F2FE',
+                        brightBlue: '#0284C7',
+                        softGreen: '#DCFCE7',
+                        brightGreen: '#16A34A',
+                        softYellow: '#FEF9C3',
+                        brightYellow: '#EAB308',
+                        softOrange: '#FFEDD5',
+                        brightOrange: '#EA580C',
+                        softRose: '#FFE4E6',
+                    },
+                    animation: {
+                        'bounce-gentle': 'bounceGentle 2s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 2.5s infinite',
+                    },
+                    keyframes: {
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(-5%)' },
+                            '50%': { transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Fredoka', cursive;
+        }
+
+        .card-shadow {
+            box-shadow: 0 12px 28px -6px rgba(2, 132, 199, 0.12), 0 8px 12px -4px rgba(2, 132, 199, 0.08);
+        }
+
+        .btn-bounce {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-bounce:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 20px -3px rgba(0, 0, 0, 0.12);
+        }
+        .btn-bounce:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Interactive story vocabulary words */
+        .story-word {
+            cursor: pointer;
+            background-color: #FEF08A;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border-bottom: 3px solid #EAB308;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        .story-word:hover {
+            background-color: #FDE047;
+            transform: scale(1.06);
+        }
+
+        /* Canvas overlay for confetti */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0F2FE;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38BDF8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between pb-8">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <header class="w-full bg-white/95 backdrop-blur-md border-b-4 border-sky-200 sticky top-0 z-40 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Title -->
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="tryNavigate('welcome')">
+                <span class="text-3xl animate-bounce-gentle">📚</span>
+                <div>
+                    <span class="font-heading text-xl md:text-2xl text-sky-600 font-bold tracking-wide block leading-none">My Best Friend</span>
+                    <span class="text-xs text-sky-500 font-medium">CEFR A1 • Ages 8–10</span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav id="mainNav" class="hidden flex items-center space-x-1 sm:space-x-2 bg-slate-100 p-1 rounded-2xl border border-slate-200 text-xs sm:text-sm font-heading">
+                <button id="nav-welcome" onclick="tryNavigate('welcome')" class="px-3 py-1.5 rounded-xl transition bg-sky-500 text-white font-bold">🏠 Home</button>
+                <button id="nav-dictionary" onclick="tryNavigate('dictionary')" class="px-3 py-1.5 rounded-xl transition hover:bg-slate-200 text-slate-700">🖼️ Dictionary</button>
+                <button id="nav-reading" onclick="tryNavigate('reading')" class="px-3 py-1.5 rounded-xl transition hover:bg-slate-200 text-slate-700 opacity-50 cursor-not-allowed">📖 Story</button>
+                <button id="nav-quiz" onclick="tryNavigate('quiz')" class="px-3 py-1.5 rounded-xl transition hover:bg-slate-200 text-slate-700 opacity-50 cursor-not-allowed">📝 Assessment</button>
+            </nav>
+
+            <!-- Student Profile Badge & Teacher Portal -->
+            <div class="flex items-center space-x-2">
+                <div id="studentBadge" class="hidden flex items-center bg-sky-50 border-2 border-sky-200 px-3 py-1 rounded-full text-xs sm:text-sm font-bold text-sky-800">
+                    <span id="studentAvatarIcon" class="mr-1.5 text-base">👦</span>
+                    <span id="studentDisplayName">Student</span>
+                </div>
+
+                <button onclick="toggleTeacherPortalModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 p-2 rounded-xl border border-amber-300 transition text-xs font-heading font-bold flex items-center space-x-1" title="Teacher Gradebook Portal">
+                    <span>👩‍🏫</span>
+                    <span class="hidden sm:inline">Teacher Logs</span>
+                </button>
+
+                <button id="soundFxBtn" onclick="toggleSoundFx()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 p-2 rounded-xl border border-sky-300 transition" title="Sound Effects Toggle">
+                    <span id="soundFxIcon" class="text-base">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-6 flex-grow w-full">
+
+        <section id="section-register" class="block max-w-xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-10 border-4 border-sky-200 card-shadow text-center space-y-6 relative overflow-hidden">
+                <div class="inline-block bg-sky-100 text-sky-700 font-heading text-xs md:text-sm px-4 py-1.5 rounded-full font-bold border border-sky-300">
+                    🎒 Student Entry Registration
+                </div>
+
+                <h1 class="text-3xl md:text-4xl text-sky-600 font-bold tracking-wide">
+                    Welcome Student!
+                </h1>
+                <p class="text-slate-600 text-base md:text-lg font-medium">
+                    Please enter your name to start today's English learning activity!
+                </p>
+
+                <!-- Avatar Selection -->
+                <div>
+                    <label class="block text-left text-sm font-bold text-slate-700 mb-2 font-heading">Choose Your Character Avatar:</label>
+                    <div class="flex justify-center space-x-3">
+                        <button type="button" onclick="selectAvatar('👦')" class="avatar-btn p-3 text-3xl border-2 border-sky-400 bg-sky-50 rounded-2xl transition hover:scale-105 ring-2 ring-sky-400">👦</button>
+                        <button type="button" onclick="selectAvatar('👧')" class="avatar-btn p-3 text-3xl border-2 border-slate-200 bg-slate-50 rounded-2xl transition hover:scale-105">👧</button>
+                        <button type="button" onclick="selectAvatar('🧑‍🦱')" class="avatar-btn p-3 text-3xl border-2 border-slate-200 bg-slate-50 rounded-2xl transition hover:scale-105">🧑‍🦱</button>
+                        <button type="button" onclick="selectAvatar('🧒')" class="avatar-btn p-3 text-3xl border-2 border-slate-200 bg-slate-50 rounded-2xl transition hover:scale-105">🧒</button>
+                    </div>
+                </div>
+
+                <!-- Registration Form -->
+                <form onsubmit="handleRegistration(event)" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1 font-heading">First Name <span class="text-rose-500">* (Required)</span></label>
+                        <input type="text" id="regFirstName" required placeholder="e.g. Maria" class="w-full px-4 py-3 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none font-medium text-lg text-slate-800 bg-sky-50/50">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1 font-heading">Last Name <span class="text-slate-400 font-normal">(Optional)</span></label>
+                        <input type="text" id="regLastName" placeholder="e.g. Garcia" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-medium text-lg text-slate-800">
+                    </div>
+
+                    <button type="submit" class="btn-bounce w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-heading text-xl py-4 rounded-2xl shadow-lg border-b-4 border-amber-600 flex items-center justify-center space-x-2 cursor-pointer mt-4">
+                        <span>Begin Activity</span>
+                        <span class="text-2xl">🚀</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section id="section-welcome" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-10 border-4 border-sky-200 card-shadow text-center relative overflow-hidden">
+                
+                <span id="welcomeGreetingBadge" class="inline-block bg-sky-100 text-sky-700 font-heading text-base md:text-lg px-5 py-2 rounded-full font-bold border border-sky-300 mb-3">
+                    Welcome, Student! 👋
+                </span>
+
+                <h1 class="text-3xl md:text-5xl text-sky-600 font-bold mb-4 tracking-wide">
+                    📚 My Best Friend
+                </h1>
+
+                <!-- SVG Cartoon Illustration of Friends -->
+                <div class="my-6 flex justify-center items-center">
+                    <svg class="w-full max-w-lg h-auto drop-shadow-md" viewBox="0 0 500 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="250" cy="45" r="28" fill="#FDE047"/>
+                        <path d="M60 55 Q70 40 90 45 Q105 35 120 45 Q130 55 120 65 Q80 70 60 55 Z" fill="#E0F2FE"/>
+                        <path d="M380 60 Q390 45 410 50 Q425 40 440 50 Q450 60 440 70 Q400 75 380 60 Z" fill="#E0F2FE"/>
+                        <ellipse cx="250" cy="220" rx="220" ry="22" fill="#86EFAC"/>
+
+                        <!-- Child 1: Leo -->
+                        <g id="welcome-leo">
+                            <rect x="160" y="125" width="42" height="55" rx="14" fill="#38BDF8"/>
+                            <rect x="166" y="175" width="11" height="32" fill="#1E293B"/>
+                            <rect x="183" y="175" width="11" height="32" fill="#1E293B"/>
+                            <ellipse cx="168" cy="210" rx="9" ry="5" fill="#EF4444"/>
+                            <ellipse cx="191" cy="210" rx="9" ry="5" fill="#EF4444"/>
+                            <circle cx="181" cy="98" r="26" fill="#FDBA74"/>
+                            <path d="M155 98 C155 70, 207 70, 207 98 C202 80, 160 80, 155 98 Z" fill="#78350F"/>
+                            <circle cx="173" cy="98" r="3" fill="#1E293B"/>
+                            <circle cx="189" cy="98" r="3" fill="#1E293B"/>
+                            <path d="M173 108 Q181 115 189 108" stroke="#78350F" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                            <path d="M160 135 L135 115" stroke="#FDBA74" stroke-width="9" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Child 2: Sam -->
+                        <g id="welcome-sam">
+                            <rect x="290" y="125" width="42" height="55" rx="14" fill="#FACC15"/>
+                            <rect x="296" y="175" width="11" height="32" fill="#0284C7"/>
+                            <rect x="313" y="175" width="11" height="32" fill="#0284C7"/>
+                            <ellipse cx="299" cy="210" rx="9" ry="5" fill="#10B981"/>
+                            <ellipse cx="321" cy="210" rx="9" ry="5" fill="#10B981"/>
+                            <circle cx="311" cy="98" r="26" fill="#FED7AA"/>
+                            <path d="M285 93 C285 72, 337 72, 337 93 C332 78, 290 78, 285 93 Z" fill="#B45309"/>
+                            <circle cx="303" cy="96" r="3.5" fill="#0284C7"/>
+                            <circle cx="319" cy="96" r="3.5" fill="#0284C7"/>
+                            <path d="M302 108 Q311 116 320 108" stroke="#78350F" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                            <path d="M332 135 L355 120" stroke="#FED7AA" stroke-width="9" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Soccer Ball & Heart -->
+                        <g>
+                            <circle cx="236" cy="200" r="13" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                            <polygon points="236,193 240,197 238,202 233,202 231,197" fill="#1E293B"/>
+                            <path class="animate-bounce-gentle" d="M236 75 C236 70, 228 65, 222 72 C215 80, 236 92, 236 92 C236 92, 257 80, 250 72 C244 65, 236 70, 236 75 Z" fill="#F43F5E"/>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Welcome Message -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 max-w-2xl mx-auto mb-8 text-left space-y-3">
+                    <p class="text-lg md:text-xl text-slate-800 font-semibold leading-relaxed">
+                        Today you will learn new vocabulary, read a short story, and complete a Reading Assessment. Take your time and enjoy learning English!
+                    </p>
+                </div>
+
+                <!-- Start Button -->
+                <button onclick="switchSection('dictionary')" class="btn-bounce bg-amber-400 hover:bg-amber-500 text-slate-900 font-heading text-2xl px-10 py-4 rounded-2xl shadow-lg border-b-4 border-amber-600 inline-flex items-center space-x-3 cursor-pointer">
+                    <span>Start Learning</span>
+                    <span class="text-3xl">➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="section-dictionary" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-sky-200 card-shadow">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b-2 border-slate-100">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Step 1: Mandatory Word Exploration</span>
+                        <h2 class="text-2xl md:text-3xl text-sky-600 font-bold mt-1">🖼️ Picture Dictionary</h2>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-200 w-full md:w-80 space-y-1">
+                        <div class="flex justify-between text-xs font-bold font-heading text-sky-800">
+                            <span>Vocabulary Progress</span>
+                            <span id="dictProgressText">0 / 20 Words Completed</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden border border-slate-300">
+                            <div id="dictProgressBar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full w-0 transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 bg-sky-50/80 p-3 rounded-2xl border border-sky-200 text-xs sm:text-sm text-slate-700 flex items-center space-x-2">
+                    <span class="text-xl">💡</span>
+                    <span><strong>Click every word card below</strong> to listen to the slow pronunciation and explore its definition. Explore all 20 words to unlock the story!</span>
+                </div>
+
+                <!-- 20 Vocabulary Items Grid -->
+                <div id="dictionaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+                    <!-- Dynamic JS cards populates here -->
+                </div>
+
+                <!-- Unlocked Banner -->
+                <div id="dictUnlockedBanner" class="hidden p-4 bg-emerald-100 border-2 border-emerald-400 rounded-2xl text-emerald-800 font-heading text-center space-y-1">
+                    <div class="text-2xl">🎉 Great Job!</div>
+                    <div class="text-base font-bold">You learned all the new vocabulary! Now you are ready to read.</div>
+                </div>
+
+                <!-- Lock Notice & Go to Story Button -->
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div id="dictLockHint" class="text-xs sm:text-sm text-amber-700 font-bold bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 flex items-center space-x-2">
+                        <span>🔒</span>
+                        <span>Explore all 20 words to unlock the story!</span>
+                    </div>
+
+                    <button id="goToStoryBtn" onclick="switchSection('reading')" disabled class="btn-bounce bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-300 disabled:border-slate-400 text-white font-heading text-xl px-8 py-3.5 rounded-2xl shadow-md border-b-4 border-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center space-x-2">
+                        <span>Go to Story</span>
+                        <span>📖</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-reading" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-sky-200 card-shadow">
+                
+                <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-4 border-b-2 border-slate-100">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Step 2: Read & Listen</span>
+                        <h2 class="text-2xl md:text-3xl text-sky-600 font-bold mt-1">📖 Story Reading</h2>
+                    </div>
+
+                    <!-- Teacher Narration Player Toolbar -->
+                    <div class="bg-sky-50 p-3 rounded-2xl border-2 border-sky-200 flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <button id="audioPlayBtn" onclick="toggleAudioRead()" class="btn-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-heading px-4 py-2.5 rounded-xl flex items-center space-x-2 shadow-sm text-lg">
+                            <span id="audioPlayIcon">🔊</span>
+                            <span id="audioPlayText">Read Aloud</span>
+                        </button>
+
+                        <button onclick="pauseAudioRead()" class="bg-white hover:bg-slate-100 text-slate-700 font-heading px-3 py-2.5 rounded-xl border border-slate-300 text-sm flex items-center space-x-1" title="Pause Audio">
+                            <span>⏸️</span>
+                            <span>Pause</span>
+                        </button>
+
+                        <button onclick="replayAudioRead()" class="bg-white hover:bg-slate-100 text-slate-700 font-heading px-3 py-2.5 rounded-xl border border-slate-300 text-sm flex items-center space-x-1" title="Restart Narration">
+                            <span>🔄</span>
+                            <span>Replay</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Story Box (~70 words, A1 CEFR level) -->
+                <div class="my-6 p-6 md:p-8 bg-amber-50/80 rounded-3xl border-3 border-amber-200 relative shadow-inner">
+                    <p id="storyParagraph" class="text-xl md:text-2xl text-slate-800 leading-loose md:leading-loose font-medium">
+                        Hello! My name is <strong>Leo</strong>. My <span class="story-word" onclick="openWordModal('best friend')">best friend</span> is <strong>Sam</strong>. Sam is <strong>nine years old</strong>. We go to Oak Park <span class="story-word" onclick="openWordModal('school')">school</span> together. In our <span class="story-word" onclick="openWordModal('classroom')">classroom</span>, our <span class="story-word" onclick="openWordModal('teacher')">teacher</span> is Miss Green. Sam has short brown <span class="story-word" onclick="openWordModal('hair')">hair</span> and big blue <span class="story-word" onclick="openWordModal('eyes')">eyes</span>. He is very <span class="story-word" onclick="openWordModal('kind')">kind</span>, <span class="story-word" onclick="openWordModal('happy')">happy</span>, and <span class="story-word" onclick="openWordModal('funny')">funny</span>. We like to <span class="story-word" onclick="openWordModal('play')">play</span> <span class="story-word" onclick="openWordModal('soccer')">soccer</span> and ride a <span class="story-word" onclick="openWordModal('bicycle')">bicycle</span> in the park. Sam loves <span class="story-word" onclick="openWordModal('ice cream')">ice cream</span> and a <span class="story-word" onclick="openWordModal('sandwich')">sandwich</span> for lunch. We like to <span class="story-word" onclick="openWordModal('read')">read</span> <span class="story-word" onclick="openWordModal('book')">books</span> and <span class="story-word" onclick="openWordModal('draw')">draw</span> pictures. Sam is a great friend!
+                    </p>
+                </div>
+
+                <div class="text-center text-xs sm:text-sm text-slate-600 bg-sky-50 p-3 rounded-2xl border border-sky-200 flex items-center justify-center space-x-2">
+                    <span class="text-xl">💡</span>
+                    <span><strong>Click any highlighted word in the story</strong> to open the interactive word helper with slow pronunciation & sound chunks!</span>
+                </div>
+
+                <div class="mt-8 text-center pt-4 border-t border-slate-100">
+                    <button onclick="switchSection('quiz')" class="btn-bounce bg-sky-500 hover:bg-sky-600 text-white font-heading text-2xl px-10 py-4 rounded-2xl shadow-lg border-b-4 border-sky-700 inline-flex items-center space-x-3">
+                        <span>Go to Reading Assessment</span>
+                        <span>📝</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-quiz" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-sky-200 card-shadow">
+                
+                <div class="pb-4 border-b-2 border-slate-100">
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Step 3: Comprehension Assessment</span>
+                    <h2 class="text-2xl md:text-3xl text-sky-600 font-bold mt-1">📝 Reading Assessment</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">The story stays visible on screen while you answer. Complete all questions, then click Finish!</p>
+                </div>
+
+                <!-- Two-Column Layout: Reading Passage Visible Side-by-Side with Questions -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 my-6">
+                    
+                    <!-- Left Side: Sticky Reading Reference Panel -->
+                    <div class="lg:col-span-5 bg-amber-50/90 rounded-3xl p-5 border-2 border-amber-200 space-y-3 lg:sticky lg:top-24 max-h-[75vh] overflow-y-auto">
+                        <div class="flex items-center justify-between border-b border-amber-200 pb-2">
+                            <h3 class="font-heading text-amber-800 font-bold text-lg flex items-center">
+                                <span class="mr-2">📖</span> Story Reference
+                            </h3>
+                            <span class="text-xs font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">Always Visible</span>
+                        </div>
+
+                        <p class="text-base md:text-lg text-slate-800 leading-relaxed font-medium">
+                            Hello! My name is <strong>Leo</strong>. My <span class="story-word" onclick="openWordModal('best friend')">best friend</span> is <strong>Sam</strong>. Sam is <strong>nine years old</strong>. We go to Oak Park <span class="story-word" onclick="openWordModal('school')">school</span> together. In our <span class="story-word" onclick="openWordModal('classroom')">classroom</span>, our <span class="story-word" onclick="openWordModal('teacher')">teacher</span> is Miss Green. Sam has short brown <span class="story-word" onclick="openWordModal('hair')">hair</span> and big blue <span class="story-word" onclick="openWordModal('eyes')">eyes</span>. He is very <span class="story-word" onclick="openWordModal('kind')">kind</span>, <span class="story-word" onclick="openWordModal('happy')">happy</span>, and <span class="story-word" onclick="openWordModal('funny')">funny</span>. We like to <span class="story-word" onclick="openWordModal('play')">play</span> <span class="story-word" onclick="openWordModal('soccer')">soccer</span> and ride a <span class="story-word" onclick="openWordModal('bicycle')">bicycle</span> in the park. Sam loves <span class="story-word" onclick="openWordModal('ice cream')">ice cream</span> and a <span class="story-word" onclick="openWordModal('sandwich')">sandwich</span> for lunch. We like to <span class="story-word" onclick="openWordModal('read')">read</span> <span class="story-word" onclick="openWordModal('book')">books</span> and <span class="story-word" onclick="openWordModal('draw')">draw</span> pictures. Sam is a great friend!
+                        </p>
+                    </div>
+
+                    <!-- Right Side: Assessment Questions (No Immediate Feedback) -->
+                    <div id="assessmentContainer" class="lg:col-span-7 space-y-6">
+                        <!-- Questions JS render here -->
+                    </div>
+                </div>
+
+                <!-- Submit Assessment Button -->
+                <div class="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <span id="unansweredWarning" class="text-xs sm:text-sm font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                        Please answer all 5 questions before submitting!
+                    </span>
+
+                    <button id="finishAssessmentBtn" onclick="submitAssessment()" disabled class="btn-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-heading text-xl px-8 py-3.5 rounded-2xl shadow-lg border-b-4 border-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Finish Assessment 🎉
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-results" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-10 border-4 border-amber-300 card-shadow text-center relative overflow-hidden">
+                
+                <div class="text-6xl mb-2 animate-bounce-gentle">🎉</div>
+                <h1 class="text-3xl md:text-5xl text-amber-500 font-bold mb-2">🎉 Congratulations!</h1>
+                <p class="text-xl md:text-2xl text-slate-700 font-bold mb-6">
+                    You finished the Reading Assessment!
+                </p>
+
+                <!-- Certificate Result Card (Used for direct PNG rendering) -->
+                <div id="reportCardCanvasArea" class="bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-sky-300 rounded-3xl p-6 md:p-8 max-w-2xl mx-auto shadow-md space-y-4 text-left">
+                    <div class="flex items-center justify-between border-b-2 border-sky-200 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-sky-600 uppercase tracking-widest block">Official Achievement Report</span>
+                            <h3 id="resStudentName" class="text-2xl md:text-3xl font-heading text-sky-800 font-bold">Student Name</h3>
+                            <p class="text-xs md:text-sm text-slate-600 font-semibold">Topic: My Best Friend • CEFR A1 Reading</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="resDate" class="text-xs font-bold text-slate-500 block">2026-07-29</span>
+                            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full border border-emerald-300">Completed</span>
+                        </div>
+                    </div>
+
+                    <!-- Score Badge Box -->
+                    <div class="grid grid-cols-2 gap-4 text-center my-4">
+                        <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 shadow-sm">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Final Score</span>
+                            <span id="resScoreText" class="text-3xl md:text-4xl font-heading text-amber-600 font-bold">5 / 5</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-emerald-300 shadow-sm">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Percentage</span>
+                            <span id="resPercentageText" class="text-3xl md:text-4xl font-heading text-emerald-600 font-bold">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Motivational Message -->
+                    <div class="bg-white p-4 rounded-2xl border border-sky-200">
+                        <span class="text-xs font-bold text-sky-700 uppercase tracking-wider block mb-1">Feedback:</span>
+                        <p id="resFeedbackMsg" class="text-base md:text-lg font-bold text-slate-800">
+                            Excellent! You are an English superstar! Keep practicing English every day!
+                        </p>
+                    </div>
+
+                    <!-- School & Teacher Metadata Box -->
+                    <div class="pt-4 border-t border-sky-200 grid grid-cols-2 gap-4 text-xs font-bold text-slate-600">
+                        <div>School Name: _____________________</div>
+                        <div>Teacher Signature: __________________</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Answers Breakdown -->
+                <div class="max-w-2xl mx-auto text-left bg-sky-50 p-5 rounded-3xl border-2 border-sky-200 space-y-3">
+                    <h4 class="font-heading text-sky-800 text-lg font-bold">Detailed Question Summary</h4>
+                    <div id="resultsBreakdown" class="space-y-3">
+                        <!-- Questions review list -->
+                    </div>
+                </div>
+
+                <!-- Download Buttons Toolbar -->
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+                    <button onclick="downloadPNGReport()" class="btn-bounce bg-sky-500 hover:bg-sky-600 text-white font-heading text-lg px-6 py-3.5 rounded-2xl shadow-md border-b-4 border-sky-700 inline-flex items-center space-x-2">
+                        <span>🖼️ Download PNG Card</span>
+                    </button>
+
+                    <button onclick="downloadPDFReport()" class="btn-bounce bg-purple-600 hover:bg-purple-700 text-white font-heading text-lg px-6 py-3.5 rounded-2xl shadow-md border-b-4 border-purple-800 inline-flex items-center space-x-2">
+                        <span>📄 Download PDF Report</span>
+                    </button>
+
+                    <button onclick="resetAndRestart()" class="btn-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-heading text-lg px-6 py-3.5 rounded-2xl shadow-md border-b-4 border-emerald-700 inline-flex items-center space-x-2">
+                        <span>🔄 Try Again</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- WORD HELPER MODAL -->
+    <div id="wordHelpModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-full border-4 border-sky-300 shadow-2xl relative text-center space-y-4">
+            <button onclick="closeWordModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-bold text-2xl">✖</button>
+            
+            <div id="modalWordIcon" class="text-6xl animate-bounce-gentle"></div>
+            
+            <div>
+                <h3 id="modalWordTitle" class="text-3xl font-heading text-sky-600 font-bold capitalize"></h3>
+                
+                <!-- Syllable Sound Chunks Display -->
+                <div class="mt-2 inline-block bg-sky-100 text-sky-800 px-3 py-1 rounded-full font-heading text-sm font-bold border border-sky-300">
+                    💬 Sound Chunks: <span id="modalSyllables" class="text-amber-700"></span>
+                </div>
+            </div>
+
+            <!-- Audio Pronunciation Button -->
+            <div>
+                <button id="modalAudioBtn" onclick="speakCurrentModalWord()" class="btn-bounce bg-emerald-500 hover:bg-emerald-600 text-white font-heading px-5 py-2.5 rounded-xl shadow inline-flex items-center space-x-2 text-base">
+                    <span>🔊 Listen (Slow)</span>
+                </button>
+            </div>
+
+            <!-- Definition & Example -->
+            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-left space-y-2">
+                <div>
+                    <span class="text-xs font-bold uppercase text-amber-800 tracking-wider">A1 Definition:</span>
+                    <p id="modalDefinition" class="text-base text-slate-800 font-semibold"></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase text-amber-800 tracking-wider">Example:</span>
+                    <p id="modalExample" class="text-base text-slate-700 italic"></p>
+                </div>
+            </div>
+
+            <button onclick="closeWordModal()" class="bg-sky-500 hover:bg-sky-600 text-white font-heading px-6 py-2 rounded-xl text-white">
+                Got it! 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- TEACHER REPORT MODAL (Simulated Private Gradebook) -->
+    <div id="teacherPortalModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-2xl w-full border-4 border-amber-300 shadow-2xl relative space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-xl font-heading text-amber-800 font-bold">Teacher Gradebook Portal</h3>
+                        <span class="text-xs text-slate-500 font-semibold">Simulated Private Records Storage</span>
+                    </div>
+                </div>
+                <button onclick="toggleTeacherPortalModal()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl">✖</button>
+            </div>
+
+            <div class="overflow-y-auto flex-grow space-y-3 p-2">
+                <p class="text-xs text-slate-600">This log stores completed student assessment submissions for teacher review:</p>
+
+                <div class="overflow-x-auto border rounded-2xl">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-amber-100 text-amber-900 font-heading">
+                            <tr>
+                                <th class="p-3">Student Name</th>
+                                <th class="p-3">Topic</th>
+                                <th class="p-3">Date</th>
+                                <th class="p-3">Score</th>
+                                <th class="p-3">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherLogTableBody" class="divide-y text-slate-700">
+                            <!-- JS logs inject here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t text-right">
+                <button onclick="toggleTeacherPortalModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-heading px-5 py-2 rounded-xl text-sm">
+                    Close Portal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* Application State */
+        let studentProfile = {
+            firstName: '',
+            lastName: '',
+            avatar: '👦'
+        };
+
+        let currentSection = 'register';
+        let soundFxEnabled = true;
+        let isStoryPlaying = false;
+        let activeModalWord = null;
+
+        /* 20 CEFR A1 Vocabulary List Items */
+        const dictionaryData = [
+            { 
+                word: "best friend", 
+                syllables: "best... friend", 
+                icon: "👥", 
+                meaning: "A friend you love the most.", 
+                example: "Sam is my best friend." 
+            },
+            { 
+                word: "school", 
+                syllables: "school", 
+                icon: "🏫", 
+                meaning: "A place where children learn.", 
+                example: "We go to school every day." 
+            },
+            { 
+                word: "classroom", 
+                syllables: "class... room", 
+                icon: "🚪", 
+                meaning: "A room in school with desks.", 
+                example: "Our classroom is big and clean." 
+            },
+            { 
+                word: "teacher", 
+                syllables: "tea... cher", 
+                icon: "👩‍🏫", 
+                meaning: "A person who helps you learn.", 
+                example: "Miss Green is our teacher." 
+            },
+            { 
+                word: "backpack", 
+                syllables: "back... pack", 
+                icon: "🎒", 
+                meaning: "A bag you carry on your back.", 
+                example: "My backpack is blue." 
+            },
+            { 
+                word: "pencil", 
+                syllables: "pen... cil", 
+                icon: "✏️", 
+                meaning: "A tool for writing and drawing.", 
+                example: "I draw with a yellow pencil." 
+            },
+            { 
+                word: "book", 
+                syllables: "book", 
+                icon: "📚", 
+                meaning: "Pages with words and pictures.", 
+                example: "I read a story book." 
+            },
+            { 
+                word: "soccer", 
+                syllables: "soc... cer", 
+                icon: "⚽", 
+                meaning: "A game played with a round ball.", 
+                example: "We play soccer in the park." 
+            },
+            { 
+                word: "bicycle", 
+                syllables: "bi... cy... cle", 
+                icon: "🚲", 
+                meaning: "A bike with two wheels you pedal.", 
+                example: "I ride my bicycle to school." 
+            },
+            { 
+                word: "ice cream", 
+                syllables: "ice... cream", 
+                icon: "🍦", 
+                meaning: "A cold and sweet food.", 
+                example: "Sam loves chocolate ice cream." 
+            },
+            { 
+                word: "sandwich", 
+                syllables: "sand... wich", 
+                icon: "🥪", 
+                meaning: "Bread with yummy food inside.", 
+                example: "I eat a cheese sandwich." 
+            },
+            { 
+                word: "happy", 
+                syllables: "hap... py", 
+                icon: "😊", 
+                meaning: "Feeling glad and smiling.", 
+                example: "I am happy today." 
+            },
+            { 
+                word: "kind", 
+                syllables: "kind", 
+                icon: "💖", 
+                meaning: "A kind person helps other people.", 
+                example: "My friend is kind." 
+            },
+            { 
+                word: "funny", 
+                syllables: "fun... ny", 
+                icon: "😄", 
+                meaning: "Making people laugh.", 
+                example: "Sam tells funny jokes." 
+            },
+            { 
+                word: "hair", 
+                syllables: "hair", 
+                icon: "💇‍♂️", 
+                meaning: "Grows on top of your head.", 
+                example: "He has short brown hair." 
+            },
+            { 
+                word: "eyes", 
+                syllables: "eyes", 
+                icon: "👀", 
+                meaning: "You see things with these.", 
+                example: "She has big blue eyes." 
+            },
+            { 
+                word: "smile", 
+                syllables: "smile", 
+                icon: "😁", 
+                meaning: "A happy look on your face.", 
+                example: "You have a nice smile." 
+            },
+            { 
+                word: "play", 
+                syllables: "play", 
+                icon: "🛝", 
+                meaning: "To have fun with games.", 
+                example: "We play games together." 
+            },
+            { 
+                word: "read", 
+                syllables: "read", 
+                icon: "📖", 
+                meaning: "To look at words in a book.", 
+                example: "We read books together." 
+            },
+            { 
+                word: "draw", 
+                syllables: "draw", 
+                icon: "🎨", 
+                meaning: "To make pictures with pencils.", 
+                example: "I like to draw animals." 
+            }
+        ];
+
+        let exploredWords = new Set();
+
+        /* Story Sentences for slow Teacher Narration */
+        const storySentences = [
+            "Hello! My name is Leo.",
+            "My best friend is Sam.",
+            "Sam is nine years old.",
+            "We go to Oak Park school together.",
+            "In our classroom, our teacher is Miss Green.",
+            "Sam has short brown hair and big blue eyes.",
+            "He is very kind, happy, and funny.",
+            "We like to play soccer and ride a bicycle in the park.",
+            "Sam loves ice cream and a sandwich for lunch.",
+            "We like to read books and draw pictures.",
+            "Sam is a great friend!"
+        ];
+
+        /* Assessment Questions (5 items) */
+        const quizQuestions = [
+            {
+                id: 1,
+                type: 'mcq',
+                title: 'Question 1 (Multiple Choice)',
+                question: 'How old is Sam?',
+                options: [
+                    { text: '7 years old', icon: '7️⃣' },
+                    { text: '9 years old', icon: '9️⃣' },
+                    { text: '11 years old', icon: '1️⃣1️⃣' }
+                ],
+                correctIdx: 1,
+                explanation: 'The story says: "Sam is nine years old."'
+            },
+            {
+                id: 2,
+                type: 'mcq',
+                title: 'Question 2 (Multiple Choice)',
+                question: 'What does Sam love for lunch?',
+                options: [
+                    { text: 'Pizza and apples', icon: '🍕' },
+                    { text: 'Ice cream and a sandwich', icon: '🥪' },
+                    { text: 'Fish and chips', icon: '🐟' }
+                ],
+                correctIdx: 1,
+                explanation: 'The story says: "Sam loves ice cream and a sandwich for lunch."'
+            },
+            {
+                id: 3,
+                type: 'tf',
+                title: 'Question 3 (True or False)',
+                question: 'Sam has long black hair.',
+                options: [
+                    { text: 'True', icon: '✅' },
+                    { text: 'False', icon: '❌' }
+                ],
+                correctIdx: 1,
+                explanation: 'False. The story says: "Sam has short brown hair."'
+            },
+            {
+                id: 4,
+                type: 'tf',
+                title: 'Question 4 (True or False)',
+                question: 'Leo and Sam go to Oak Park school together.',
+                options: [
+                    { text: 'True', icon: '✅' },
+                    { text: 'False', icon: '❌' }
+                ],
+                correctIdx: 0,
+                explanation: 'True. The story says: "We go to Oak Park school together."'
+            },
+            {
+                id: 5,
+                type: 'fill',
+                title: 'Question 5 (Fill in the Blank)',
+                question: 'Fill in the blank: "He is very kind, happy, and ________."',
+                options: [
+                    { text: 'funny', icon: '😄' },
+                    { text: 'angry', icon: '😠' },
+                    { text: 'sleepy', icon: '😴' }
+                ],
+                correctIdx: 0,
+                explanation: 'The word from the story is "funny".'
+            }
+        ];
+
+        let studentAnswers = new Array(quizQuestions.length).fill(null);
+        let teacherStorageLogs = [];
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundFxEnabled) return;
+            initAudioContext();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            } else if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, now);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        function toggleSoundFx() {
+            soundFxEnabled = !soundFxEnabled;
+            document.getElementById('soundFxIcon').innerText = soundFxEnabled ? '🔊' : '🔇';
+        }
+
+        /* Speech Synthesis for Word Pronunciation & Slow Sound Chunks */
+        function speakWordSlowly(wordStr) {
+            playSound('click');
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(wordStr);
+                u.rate = 0.55; // Slow elementary pace
+                u.lang = 'en-US';
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        function selectAvatar(icon) {
+            playSound('click');
+            studentProfile.avatar = icon;
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                btn.className = 'avatar-btn p-3 text-3xl border-2 border-slate-200 bg-slate-50 rounded-2xl transition hover:scale-105';
+                if (btn.innerText.trim() === icon) {
+                    btn.className = 'avatar-btn p-3 text-3xl border-2 border-sky-400 bg-sky-50 rounded-2xl transition hover:scale-105 ring-2 ring-sky-400';
+                }
+            });
+        }
+
+        function handleRegistration(e) {
+            e.preventDefault();
+            playSound('click');
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+
+            if (!firstName) return;
+
+            studentProfile.firstName = firstName;
+            studentProfile.lastName = lastName;
+
+            const fullName = `${firstName} ${lastName}`.trim();
+
+            // Update UI elements with Student Name
+            document.getElementById('studentDisplayName').innerText = fullName;
+            document.getElementById('studentAvatarIcon').innerText = studentProfile.avatar;
+            document.getElementById('welcomeGreetingBadge').innerText = `Welcome, ${firstName}! 👋`;
+            document.getElementById('studentBadge').classList.remove('hidden');
+            document.getElementById('mainNav').classList.remove('hidden');
+
+            switchSection('welcome');
+        }
+
+        function tryNavigate(targetSec) {
+            if (targetSec === 'reading' && exploredWords.size < dictionaryData.length) {
+                alert("Please explore all 20 vocabulary words first!");
+                return;
+            }
+            if (targetSec === 'quiz' && exploredWords.size < dictionaryData.length) {
+                alert("Please explore the vocabulary and read the story first!");
+                return;
+            }
+            switchSection(targetSec);
+        }
+
+        function switchSection(targetSection) {
+            playSound('click');
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                isStoryPlaying = false;
+                updateAudioBtnUI(false);
+            }
+
+            ['register', 'welcome', 'dictionary', 'reading', 'quiz', 'results'].forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                if (el) el.classList.add('hidden');
+
+                const navBtn = document.getElementById(`nav-${sec}`);
+                if (navBtn) {
+                    navBtn.className = "px-3 py-1.5 rounded-xl transition hover:bg-slate-200 text-slate-700";
+                }
+            });
+
+            document.getElementById(`section-${targetSection}`).classList.remove('hidden');
+            const activeNavBtn = document.getElementById(`nav-${targetSection}`);
+            if (activeNavBtn) {
+                activeNavBtn.className = "px-3 py-1.5 rounded-xl transition bg-sky-500 text-white font-bold";
+            }
+
+            currentSection = targetSection;
+
+            if (targetSection === 'dictionary') {
+                renderDictionary();
+            } else if (targetSection === 'quiz') {
+                renderAssessmentQuestions();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderDictionary() {
+            const grid = document.getElementById('dictionaryGrid');
+            grid.innerHTML = '';
+
+            dictionaryData.forEach((item) => {
+                const card = document.createElement('div');
+                const isExplored = exploredWords.has(item.word);
+
+                card.className = `bg-white hover:bg-sky-50/80 p-4 rounded-2xl border-2 ${isExplored ? 'border-emerald-400 bg-emerald-50/30' : 'border-sky-200'} cursor-pointer transition transform hover:-translate-y-1 shadow-sm flex flex-col justify-between space-y-2 relative`;
+
+                card.onclick = () => {
+                    exploredWords.add(item.word);
+                    speakWordSlowly(item.word);
+                    updateDictProgress();
+                    renderDictionary();
+                };
+
+                card.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="text-4xl hover:scale-110 transition-transform">${item.icon}</span>
+                        <div>
+                            <h4 class="font-heading text-slate-800 text-base font-bold leading-tight capitalize">${item.word}</h4>
+                            <span class="text-[11px] font-heading text-amber-700 font-semibold bg-amber-100 px-2 py-0.5 rounded-full inline-block mt-0.5">💬 ${item.syllables}</span>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-1">
+                        <p><strong class="text-slate-800">Def:</strong> ${item.meaning}</p>
+                        <p class="italic text-slate-500">"${item.example}"</p>
+                    </div>
+                    ${isExplored ? '<span class="absolute top-2 right-2 text-emerald-600 text-sm">✅</span>' : ''}
+                `;
+
+                grid.appendChild(card);
+            });
+
+            updateDictProgress();
+        }
+
+        function updateDictProgress() {
+            const count = exploredWords.size;
+            const total = dictionaryData.length;
+            const pct = (count / total) * 100;
+
+            document.getElementById('dictProgressText').innerText = `${count} / ${total} Words Completed`;
+            document.getElementById('dictProgressBar').style.width = `${pct}%`;
+
+            const goToStoryBtn = document.getElementById('goToStoryBtn');
+            const navReading = document.getElementById('nav-reading');
+            const navQuiz = document.getElementById('nav-quiz');
+
+            if (count === total) {
+                goToStoryBtn.disabled = false;
+                document.getElementById('dictUnlockedBanner').classList.remove('hidden');
+                document.getElementById('dictLockHint').classList.add('hidden');
+
+                if (navReading) navReading.classList.remove('opacity-50', 'cursor-not-allowed');
+                if (navQuiz) navQuiz.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        let sentenceIndex = 0;
+
+        function toggleAudioRead() {
+            playSound('click');
+            if (!('speechSynthesis' in window)) {
+                alert("Speech synthesis is not supported in your browser.");
+                return;
+            }
+
+            if (isStoryPlaying) {
+                pauseAudioRead();
+            } else {
+                startTeacherStoryRead();
+            }
+        }
+
+        function startTeacherStoryRead() {
+            window.speechSynthesis.cancel();
+            isStoryPlaying = true;
+            updateAudioBtnUI(true);
+
+            function readNextSentence() {
+                if (!isStoryPlaying || sentenceIndex >= storySentences.length) {
+                    isStoryPlaying = false;
+                    updateAudioBtnUI(false);
+                    return;
+                }
+
+                const sentenceText = storySentences[sentenceIndex];
+                const utterance = new SpeechSynthesisUtterance(sentenceText);
+                utterance.rate = 0.58; // Educator slow pace
+                utterance.lang = 'en-US';
+
+                utterance.onend = () => {
+                    sentenceIndex++;
+                    if (isStoryPlaying && sentenceIndex < storySentences.length) {
+                        setTimeout(readNextSentence, 550);
+                    } else {
+                        isStoryPlaying = false;
+                        updateAudioBtnUI(false);
+                    }
+                };
+
+                utterance.onerror = () => {
+                    isStoryPlaying = false;
+                    updateAudioBtnUI(false);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            readNextSentence();
+        }
+
+        function pauseAudioRead() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isStoryPlaying = false;
+            updateAudioBtnUI(false);
+        }
+
+        function replayAudioRead() {
+            sentenceIndex = 0;
+            startTeacherStoryRead();
+        }
+
+        function updateAudioBtnUI(playing) {
+            const btnText = document.getElementById('audioPlayText');
+            const btnIcon = document.getElementById('audioPlayIcon');
+            if (playing) {
+                btnText.innerText = 'Playing...';
+                btnIcon.innerText = '🔊';
+            } else {
+                btnText.innerText = 'Read Aloud';
+                btnIcon.innerText = '🔊';
+            }
+        }
+
+        /* Interactive Word Helper Modal */
+        function openWordModal(wordKey) {
+            const item = dictionaryData.find(d => d.word.toLowerCase() === wordKey.toLowerCase());
+            if (!item) return;
+
+            activeModalWord = item;
+            document.getElementById('modalWordIcon').innerText = item.icon;
+            document.getElementById('modalWordTitle').innerText = item.word;
+            document.getElementById('modalSyllables').innerText = item.syllables;
+            document.getElementById('modalDefinition').innerText = item.meaning;
+            document.getElementById('modalExample').innerText = `"${item.example}"`;
+
+            document.getElementById('wordHelpModal').classList.remove('hidden');
+            speakWordSlowly(item.word);
+        }
+
+        function closeWordModal() {
+            playSound('click');
+            document.getElementById('wordHelpModal').classList.add('hidden');
+        }
+
+        function speakCurrentModalWord() {
+            if (activeModalWord) {
+                speakWordSlowly(activeModalWord.word);
+            }
+        }
+
+        function renderAssessmentQuestions() {
+            const container = document.getElementById('assessmentContainer');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const qCard = document.createElement('div');
+                qCard.className = "bg-sky-50/80 p-5 rounded-3xl border-2 border-sky-200 space-y-4";
+
+                let html = `
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700 block mb-1">${q.title}</span>
+                        <h4 class="text-lg md:text-xl font-heading text-slate-800 font-bold">${q.question}</h4>
+                    </div>
+                    <div class="grid grid-cols-1 ${q.options.length <= 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-3">
+                `;
+
+                q.options.forEach((opt, optIdx) => {
+                    const isSelected = studentAnswers[idx] === optIdx;
+                    const btnStyle = isSelected 
+                        ? "bg-sky-500 text-white border-sky-600 ring-2 ring-sky-400 font-bold" 
+                        : "bg-white hover:bg-sky-100 text-slate-800 border-slate-200";
+
+                    html += `
+                        <button onclick="selectQuestionOption(${idx}, ${optIdx})" class="btn-bounce p-3.5 rounded-2xl border-2 text-left font-heading text-base flex items-center space-x-3 transition shadow-sm ${btnStyle}">
+                            <span class="text-2xl">${opt.icon}</span>
+                            <span>${opt.text}</span>
+                        </button>
+                    `;
+                });
+
+                html += `</div>`;
+                qCard.innerHTML = html;
+                container.appendChild(qCard);
+            });
+
+            checkAssessmentCompleteness();
+        }
+
+        function selectQuestionOption(qIdx, optIdx) {
+            playSound('click');
+            studentAnswers[qIdx] = optIdx;
+            renderAssessmentQuestions();
+        }
+
+        function checkAssessmentCompleteness() {
+            const answeredCount = studentAnswers.filter(a => a !== null).length;
+            const finishBtn = document.getElementById('finishAssessmentBtn');
+            const warning = document.getElementById('unansweredWarning');
+
+            if (answeredCount === quizQuestions.length) {
+                finishBtn.disabled = false;
+                warning.innerText = "All 5 questions answered! Ready to finish.";
+                warning.className = "text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200";
+            } else {
+                finishBtn.disabled = true;
+                warning.innerText = `Answered ${answeredCount} / 5 questions. Please complete all questions!`;
+                warning.className = "text-xs sm:text-sm font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200";
+            }
+        }
+
+        function submitAssessment() {
+            playSound('correct');
+
+            let score = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (studentAnswers[idx] === q.correctIdx) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            const fullName = `${studentProfile.firstName} ${studentProfile.lastName}`.trim();
+            const dateStr = new Date().toISOString().split('T')[0];
+
+            // Render Results Card Text
+            document.getElementById('resStudentName').innerText = `${studentProfile.avatar} ${fullName}`;
+            document.getElementById('resDate').innerText = dateStr;
+            document.getElementById('resScoreText').innerText = `${score} / 5`;
+            document.getElementById('resPercentageText').innerText = `${percentage}%`;
+
+            const feedbackEl = document.getElementById('resFeedbackMsg');
+            if (score === 5) {
+                feedbackEl.innerText = "Excellent! You scored 5/5! You are an English Superstar!";
+            } else if (score >= 3) {
+                feedbackEl.innerText = "Good Job! Great effort! Read the story again to get 100%!";
+            } else {
+                feedbackEl.innerText = "Keep Practicing English! Read the story carefully and try again!";
+            }
+
+            // Render Breakdown
+            const breakdownContainer = document.getElementById('resultsBreakdown');
+            breakdownContainer.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const chosenOptIdx = studentAnswers[idx];
+                const isCorrect = chosenOptIdx === q.correctIdx;
+
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-2xl border text-sm space-y-1 ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50 border-rose-300 text-rose-900'}`;
+
+                item.innerHTML = `
+                    <div class="font-bold font-heading flex justify-between">
+                        <span>Q${idx + 1}: ${q.question}</span>
+                        <span>${isCorrect ? '✅ Correct' : '❌ Incorrect'}</span>
+                    </div>
+                    <div class="text-xs">Your Answer: <strong>${q.options[chosenOptIdx].text}</strong></div>
+                    <div class="text-xs italic">${q.explanation}</div>
+                `;
+                breakdownContainer.appendChild(item);
+            });
+
+            // Store in Simulated Private Teacher Log
+            teacherStorageLogs.push({
+                name: fullName,
+                topic: "My Best Friend",
+                date: dateStr,
+                score: `${score} / 5`,
+                pct: `${percentage}%`
+            });
+            updateTeacherLogTable();
+
+            switchSection('results');
+            startConfettiAnimation();
+        }
+
+        function downloadPNGReport() {
+            playSound('click');
+            const cardArea = document.getElementById('reportCardCanvasArea');
+
+            html2canvas(cardArea, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `${studentProfile.firstName}_MyBestFriend_Report.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        function downloadPDFReport() {
+            playSound('click');
+            const cardArea = document.getElementById('reportCardCanvasArea');
+
+            html2canvas(cardArea, { scale: 2 }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'PNG', 10, 20, imgWidth, imgHeight);
+                pdf.save(`${studentProfile.firstName}_MyBestFriend_Report.pdf`);
+            });
+        }
+
+        function toggleTeacherPortalModal() {
+            playSound('click');
+            document.getElementById('teacherPortalModal').classList.toggle('hidden');
+        }
+
+        function updateTeacherLogTable() {
+            const tbody = document.getElementById('teacherLogTableBody');
+            tbody.innerHTML = '';
+
+            if (teacherStorageLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">No submissions logged yet.</td></tr>`;
+                return;
+            }
+
+            teacherStorageLogs.forEach(log => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="p-3 font-bold text-slate-800">${log.name}</td>
+                    <td class="p-3">${log.topic}</td>
+                    <td class="p-3 text-xs">${log.date}</td>
+                    <td class="p-3 font-bold text-amber-700">${log.score}</td>
+                    <td class="p-3 font-bold text-emerald-700">${log.pct}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function resetAndRestart() {
+            studentAnswers.fill(null);
+            switchSection('welcome');
+        }
+
+        /* Confetti particle animation */
+        function startConfettiAnimation() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#38BDF8', '#FACC15', '#4ADE80', '#FB7185', '#C084FC'];
+
+            for (let i = 0; i < 90; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360
+                });
+            }
+
+            let timer = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p) => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += 2;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                timer++;
+                if (timer < 180) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            animateConfetti();
+        }
+
+        window.onload = function() {
+            updateTeacherLogTable();
+        };
+    </script>
+</body>
+</html>
